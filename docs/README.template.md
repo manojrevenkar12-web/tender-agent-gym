@@ -19,9 +19,9 @@ the same carriers and the same luck, so the differences are the designs.
 |---|---:|---:|---:|
 | Gross profit a quarter | **{{profit_platform}}** | {{profit_manual}} | {{profit_alone}} |
 | Lanes bid before the deadline | **{{bid_platform}}** | {{bid_manual}} | {{bid_alone}} |
-| Analyst hours a quarter | **{{hours_platform}}** | {{hours_manual}} | 0 |
-| Lanes won at a loss | **{{loss_platform}}** | 0 | {{loss_alone}} |
-| Carrier emails sent twice | **0** | 0 | {{dup_alone}} |
+| Analyst hours a quarter | **{{hours_platform}}** | {{hours_manual}} | {{hours_alone}} |
+| Lanes won at a loss | **{{loss_platform}}** | {{loss_manual}} | {{loss_alone}} |
+| Carrier emails sent twice | **{{dup_platform}}** | 0 | {{dup_alone}} |
 
 - {{crashes}} worker crashes a quarter; the event log replays at
   {{replay}} events a second and holds up to {{peak_open}} open carrier requests at once.
@@ -30,7 +30,10 @@ the same carriers and the same luck, so the differences are the designs.
 - Taking quotes at face value: {{no_validation_profit}}. Guessing ports instead of asking: {{guess_ports_wrong}}
   bids on the wrong port.
 - A win model trained on {{history_n}} past lanes to pick margins: {{win_model_profit}} against a fixed 8% margin. It
-  lost, so the agent uses the fixed margin. The model stays in the repo as an ablation.
+  was no better on either split, so the agent uses the fixed margin. The model stays in the repo as an ablation.
+- Weak spot: on held-out a general rate increase made early quotes lapse, and the agent, refusing to bid on a lapsed
+  price, bid on {{bid_platform}} of lanes instead of the {{bid_dev}} it reached in development. Diagnosis and the fix
+  are in [`docs/HELDOUT_LOG.md`](docs/HELDOUT_LOG.md).
 
 ## Every design, every metric
 
