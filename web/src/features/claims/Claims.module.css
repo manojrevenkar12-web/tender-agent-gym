@@ -1,0 +1,10 @@
+.wrap { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s4); }
+.sum b { font-size: var(--step-1); font-weight: 800; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; }
+.list li { display: grid; grid-template-columns: 70px 1fr auto; gap: var(--s3); padding: 10px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.list li:last-child { border-bottom: 0; }
+.mark { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-chip); justify-self: start; }
+.pass .mark { background: #d8ece5; color: var(--pass); }
+.fail .mark { background: #f5dcd9; color: var(--fail); }
+.v { color: var(--ink-soft); white-space: nowrap; }
+.v small { color: var(--ink-faint); }

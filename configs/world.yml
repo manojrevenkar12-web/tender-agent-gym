@@ -1,0 +1,78 @@
+# The gym: shippers sending ocean freight tenders to one forwarder for a quarter, and the carriers it buys from.
+# Every number is an assumption, stated so it can be changed.
+days: 90
+tenders_per_week: 3.2
+lanes: {median: 90, sigma: 0.7, min: 12, max: 420}
+deadline_days: [6, 14]
+volume_feu: [4, 180]                  # containers a year per lane
+equipment: {"20DV": 0.3, "40DV": 0.35, "40HC": 0.35}
+equipment_factor: {"20DV": 0.62, "40DV": 1.0, "40HC": 1.06}
+reefer_share: 0.07
+reefer_factor: 1.8
+lane_noise: 0.10                      # how far a lane's market rate sits from its trade's base
+write_as: {code: 0.25, name: 0.35, alias: 0.4}
+typo_share: 0.06
+ambiguous_share: 0.04                 # "LA/LB", "Shenzhen area": two ports, one is right; only the shipper knows
+layouts: [0, 1, 2]                    # workbook layouts seen in development
+history_tenders: 120                  # past tenders with outcomes, for the win model
+
+ambiguous:
+  "LA/LB": [USLAX, USLGB]
+  "Southern China": [CNYTN, CNSHA]
+  "North Europe hub": [NLRTM, DEHAM]
+  "NY area": [USNYC, USSAV]
+
+shipper:
+  answer_hours: [4, 48]               # time to answer a clarifying question
+  answer_p: 0.9
+  competitor_spread: 0.05             # competitors' best all-in sits this close to the best true cost
+  competitor_margin: [0.04, 0.12]
+  competitor_margin_by:              # competitors charge more where fewer of them bid, less on busy trades
+    reefer: 0.07
+    small_volume: 0.05               # under 20 containers a year
+    busy_trades: -0.03               # asia-europe and asia-america
+  award_noise: 0.02
+
+carriers:
+  - {id: C1, name: Meridian Line, regions: [asia, europe, mideast], factor: 0.97, reply_p: 0.8, latency_h: 20, formats: {xlsx: 0.7, csv: 0.3}, base_only: 0.05, short_validity: 0.1, currency: EUR}
+  - {id: C2, name: Atlas Ocean, regions: [asia, america, oceania], factor: 1.0, reply_p: 0.7, latency_h: 30, formats: {table: 0.6, xlsx: 0.4}, base_only: 0.3, short_validity: 0.1, currency: USD}
+  - {id: C3, name: Borealis Shipping, regions: [europe, america, africa], factor: 1.02, reply_p: 0.75, latency_h: 26, formats: {free_text: 0.5, table: 0.5}, base_only: 0.2, short_validity: 0.2, currency: EUR}
+  - {id: C4, name: Kestrel NVO, regions: [asia, europe, america, mideast, africa, oceania], factor: 0.95, reply_p: 0.55, latency_h: 44, formats: {free_text: 0.7, csv: 0.3}, base_only: 0.4, short_validity: 0.25, currency: USD}
+  - {id: C5, name: Linden Agency Network, regions: [europe, africa, mideast], factor: 1.04, reply_p: 0.85, latency_h: 14, formats: {xlsx: 1.0}, base_only: 0.0, short_validity: 0.05, currency: EUR}
+  - {id: C6, name: Sirius Box Lines, regions: [asia, oceania, america], factor: 0.99, reply_p: 0.65, latency_h: 36, formats: {table: 0.7, free_text: 0.3}, base_only: 0.15, short_validity: 0.15, currency: USD}
+  - {id: C7, name: Garonne Freight, regions: [europe, america], factor: 1.01, reply_p: 0.8, latency_h: 22, formats: {csv: 1.0}, base_only: 0.1, short_validity: 0.1, currency: EUR}
+  - {id: C8, name: Vltava Consolidators, regions: [asia, europe, mideast, africa], factor: 0.98, reply_p: 0.6, latency_h: 40, formats: {free_text: 0.6, xlsx: 0.4}, base_only: 0.25, short_validity: 0.2, currency: EUR}
+carrier_noise: 0.06                   # a carrier's price on one lane around its usual level
+no_service: 0.08                      # lanes a carrier declines even inside its regions
+chase_lift: 0.5                       # a chase recovers this share of the remaining non-repliers
+baf_share: [0.15, 0.25]               # bunker surcharge as a share of the base rate
+usd_eur: 0.92
+validity_days: [30, 120]              # how long a quote holds; short_validity quotes hold 14-21 days
+
+people:
+  analysts: 2
+  hours: [9, 17]
+  rate_eur_hour: 55
+  minutes:
+    map_lane: 3.0                     # read and normalise one lane from the workbook
+    rfq_email: 6.0                    # write one carrier request
+    key_rate_line: 1.2                # key one quoted rate into the sheet
+    price_lane: 1.5                   # pick a rate and margin for one lane
+    review_lane: 2.5                  # check a lane the agent flagged
+    answer_question: 4.0              # handle a shipper's clarification
+llm:
+  free_text_p: 0.95                   # a model reads a free-text quote line right
+  eur_per_message: 0.004              # model cost to read one carrier message
+  eur_per_tender: 0.05                # model cost to plan one tender
+
+runtime:
+  crashes_per_day: 0.4                # worker crashes in the agent's process
+
+shocks:
+  dev:
+    - {kind: peak, start: 30, days: 15, factor: 1.5}
+  heldout:
+    - {kind: new_layout, share: 0.4}                                  # a large shipper's template the parser never saw
+    - {kind: gri, day: 45, increase: 0.15}                            # general rate increase: quotes lapse
+    - {kind: format_change, carrier: C5, formats: {free_text: 1.0}}   # a carrier stops sending spreadsheets
+    - {kind: crash_storm, start: 60, days: 10, factor: 5}

@@ -1,0 +1,19 @@
+seeds:
+  dev: [1, 2, 3, 4, 5]
+  heldout: [101, 102, 103, 104, 105]
+
+base: &agent {mode: agent, durable: true, clarify: true, chase: true, validate: true, win_model: false, review: true, content_typing: true}
+designs:
+  manual: {mode: manual}
+  agent_alone: {mode: agent, durable: false, clarify: false, chase: false, validate: false, win_model: false, review: false, content_typing: false}
+  platform: *agent
+ablations:
+  platform_not_durable: {durable: false}
+  platform_no_chase: {chase: false}
+  platform_no_validation: {validate: false}
+  platform_win_model: {win_model: true}
+  platform_guess_ports: {clarify: false}
+  platform_no_review: {review: false}
+  platform_header_only: {content_typing: false}
+primary: platform
+baseline: manual

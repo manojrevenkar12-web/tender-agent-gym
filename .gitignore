@@ -1,0 +1,9 @@
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+artifacts/
+web/dist/
+web/node_modules/
+web/tsconfig.tsbuildinfo
+reports/*.sqlite

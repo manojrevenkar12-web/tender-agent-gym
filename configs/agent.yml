@@ -1,0 +1,13 @@
+# How the agent works. The world is in world.yml; the designs that switch these on and off are in lab.yml.
+location_confidence: 0.85      # below this the agent asks the shipper which port is meant
+clarify_wait_h: 48             # after this, unanswered questions fall back to the best guess (and a review flag)
+chase_after_h: [48, 96]        # chase carriers that have not answered, at these ages of the request
+stop_chasing_h: 24             # no new requests in the last day before the deadline
+price_before_h: 12             # price and send flagged lanes to review this long before the deadline
+usd_eur: 0.92
+default_baf_share: 0.20        # used until a carrier's own BAF level is seen in its quotes
+plausible: [0.45, 2.2]         # a quote outside this multiple of the agent's rate index is set aside
+fixed_margin: 0.08
+margin_grid: [0.0, 0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.15, 0.18, 0.22]
+min_win_p: 0.05                # lanes the model gives less chance than this are bid at the floor margin
+crash_mid_send: 0.3            # share of crashes that hit between recording a message and sending it

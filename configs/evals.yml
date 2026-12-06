@@ -1,0 +1,120 @@
+# Pre-registered claims, written after the development run and before the held-out run.
+# Each reads a number from the report by dotted path; "ratio_to" divides it by another number first.
+# Thresholds come from development seeds 1-5 and are not changed after `tender heldout --confirm`.
+checks:
+  - id: more_profit_than_analysts
+    owner: pricing
+    claim: Earns more gross profit than two analysts in every paired comparison (95% interval above zero)
+    metric: paired.gross_profit_vs_manual.lo
+    op: gt
+    value: 0
+  - id: more_profit_after_costs
+    owner: pricing
+    claim: Still earns more after paying for the people and the model it uses
+    metric: paired.profit_after_costs_vs_manual.lo
+    op: gt
+    value: 0
+  - id: bids_nearly_every_lane
+    owner: harness
+    claim: Bids on at least 90% of lanes before the shipper's deadline
+    metric: designs.platform.lanes_bid_share.mean
+    op: ge
+    value: 0.9
+  - id: fewer_analyst_hours
+    owner: harness
+    claim: Needs at most 15% of the analyst hours the spreadsheet process needs
+    metric: designs.platform.analyst_hours.mean
+    ratio_to: designs.manual.analyst_hours.mean
+    op: lt
+    value: 0.15
+  - id: model_alone_loses_money
+    owner: harness
+    claim: A model with the same tools and no harness loses money over the quarter
+    metric: designs.agent_alone.gross_profit.hi
+    op: lt
+    value: 0
+  - id: beats_model_alone
+    owner: harness
+    claim: Earns more than the model alone in every paired comparison
+    metric: paired.gross_profit_vs_agent_alone.lo
+    op: gt
+    value: 0
+  - id: losses_are_rare
+    owner: pricing
+    claim: Fewer than 1% of the lanes it wins are won below true cost
+    metric: designs.platform.won_at_loss.mean
+    ratio_to: designs.platform.lanes_won.mean
+    op: lt
+    value: 0.01
+  - id: never_emails_twice
+    owner: runtime
+    claim: Never sends the same carrier request twice, through every crash
+    metric: designs.platform.duplicate_emails.hi
+    op: le
+    value: 0
+  - id: event_log_pays
+    owner: runtime
+    claim: Keeping state in memory instead of the event log costs profit
+    metric: paired.platform_not_durable.gross_profit.hi
+    op: lt
+    value: 0
+  - id: memory_state_spams_carriers
+    owner: runtime
+    claim: Without the event log, more than 1,000 carrier emails a quarter go out twice
+    metric: paired.platform_not_durable.duplicate_emails.lo
+    op: gt
+    value: 1000
+  - id: validation_pays
+    owner: harness
+    claim: Taking quotes at face value (surcharges, currency, expiry) turns profit into a loss-making book
+    metric: paired.platform_no_validation.gross_profit.hi
+    op: lt
+    value: 0
+  - id: chasing_pays
+    owner: harness
+    claim: Never chasing a silent carrier costs profit
+    metric: paired.platform_no_chase.gross_profit.hi
+    op: lt
+    value: 0
+  - id: asking_beats_guessing
+    owner: readers
+    claim: Guessing unclear ports instead of asking the shipper adds more than 50 bids on the wrong port
+    metric: paired.platform_guess_ports.wrong_port_bids.lo
+    op: gt
+    value: 50
+  - id: review_catches_leaks
+    owner: pricing
+    claim: A person on flagged lanes reduces leaked margin
+    metric: paired.platform_no_review.margin_leak.lo
+    op: gt
+    value: 0
+  - id: win_model_does_not_pay
+    owner: pricing
+    claim: A learned win model choosing margins earns less than a fixed 8% margin (why the agent keeps the fixed margin)
+    metric: paired.platform_win_model.gross_profit.mean
+    op: lt
+    value: 0
+  - id: content_typing_reads_new_layouts
+    owner: readers
+    claim: "Held-out only: reading by headers alone loses more than 5 points of lanes bid when an unseen template arrives"
+    metric: paired.platform_header_only.lanes_bid_share.mean
+    op: lt
+    value: -0.05
+  - id: ports_rarely_wrong
+    owner: readers
+    claim: The port normaliser places at most 1% of written ports confidently on the wrong UN/LOCODE
+    metric: reading.ports.wrong.mean
+    op: le
+    value: 0.01
+  - id: spreadsheets_read_exactly
+    owner: readers
+    claim: Rate lines from spreadsheet attachments are read exactly at least 99% of the time
+    metric: reading.replies.xlsx.exact.mean
+    op: ge
+    value: 0.99
+  - id: prose_mostly_read_by_rules
+    owner: readers
+    claim: At least 85% of rate lines written in prose are read exactly by rules, before any model
+    metric: reading.replies.free_text.exact.mean
+    op: ge
+    value: 0.85

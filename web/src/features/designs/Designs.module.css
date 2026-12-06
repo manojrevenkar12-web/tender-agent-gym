@@ -1,0 +1,17 @@
+.wrap { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s4); }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.tabs button { border: 1px solid var(--rule); background: transparent; color: var(--ink-soft); padding: 5px 13px; border-radius: var(--radius-chip); cursor: pointer; font-size: var(--step--1); }
+.tabs button:hover { color: var(--ink); }
+.tabs .on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; }
+.row { display: grid; grid-template-columns: minmax(200px, 2fr) 3fr 80px; gap: var(--s4); align-items: center; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.row:last-child { border-bottom: 0; }
+.name { display: grid; gap: 2px; font-size: 0.95rem; }
+.name small { color: var(--ink-faint); font-size: 0.8rem; line-height: 1.35; }
+.strong { font-weight: 700; }
+.track { position: relative; height: 14px; }
+.bar { position: absolute; left: 0; top: 2px; height: 10px; border-radius: 0 2px 2px 0; }
+.ci { position: absolute; top: 6px; height: 2px; background: var(--ink); opacity: 0.55; }
+.value { text-align: right; font-weight: 600; }
+.note { font-size: var(--step--1); color: var(--ink-faint); }
+@media (max-width: 640px) { .row { grid-template-columns: 1fr 70px; } .track { grid-column: 1 / -1; grid-row: 2; } }
